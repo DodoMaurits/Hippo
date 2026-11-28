@@ -325,13 +325,14 @@ h1 {
   color: #fff; 
 }
 
-.ov-edit, .ov-del { display: none; }
+.ov-edit, .ov-del, .ov-export { display: none; }
 #listsOverview { margin-top: 6px; }
 #panel-overview .panel-title { margin-bottom: 14px; }
 #panel-overview.show-ov-edit .ov-edit { display: inline-block; }
 #panel-overview.show-ov-del .ov-del { display: inline-block; }
 #panel-overview.show-ov-order .row-order { display: inline-block; }
 #panel-overview.show-ov-order .row-order-btn { display: inline-block; }
+#panel-overview.show-ov-export .list-item:not(.folder-item) .ov-export { display: inline-block; }
 
 /* ================= Buttons & inputs ================= */
 .btn { 
@@ -969,16 +970,8 @@ input.exam-answer.wrong {
   overflow-x:auto
 }
 
-.pz-cell-wrap{
-  position:relative;
-  width:var(--pz-cell,34px);
-  height:var(--pz-cell,34px);
-  background:#e9edf2;
-  border-radius:4px
-}
-.pz-cell-wrap.filled{background:#fff}
-
 .pz-cell{
+  display: block;
   position:relative;
   z-index:1;
   width:100%;
@@ -992,6 +985,15 @@ input.exam-answer.wrong {
   background:transparent;
   color:#111
 }
+
+.pz-cell-wrap{
+  position:relative;
+  width:var(--pz-cell,34px);
+  height:var(--pz-cell,34px);
+  background:#e9edf2;
+  border-radius:4px
+}
+.pz-cell-wrap.filled{background:#fff}
 
 .pz-rownum{
   display:flex;
@@ -1082,6 +1084,8 @@ input.exam-answer.wrong {
 }
 
 .puzzle-clues li.done{color:#6e7b87}
+
+#pzZoomIn, #pzZoomOut { min-width: 46px; font-size: 1.1rem; }
 
 /* ================= Modal ================= */
 .modal-overlay { 
