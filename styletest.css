@@ -386,8 +386,10 @@ h1 {
 
 .btn.ok{
   background:#2f9e44;
-  color:#fff
+  color:#fff;
+  box-shadow:0 4px 0 #2b8a3e
 }
+.btn.ok:active{box-shadow:0 1px 0 #2b8a3e}
 
 input[type="text"], select { 
   background: rgba(255,255,255,.14); 
