@@ -1026,15 +1026,15 @@ input.exam-answer.wrong {
 
 .pz-cell-wrap.filled .pz-num{display:none}
 
-.puzzle-wrap.fi .pz-num{
+.puzzle-wrap.fi .pz-num, .puzzle-wrap.pz-ovf .pz-num{
   align-items:flex-start;
   justify-content:flex-end;
   padding-top:calc(var(--pz-cell,34px)*.04);
   padding-right:calc(var(--pz-cell,34px)*.06);
   font-size:calc(var(--pz-cell,34px)*.32)
 }
-.puzzle-wrap.fi .pz-cell-wrap.filled .pz-num{display:flex}
-.puzzle-wrap.fi .pz-cell{font-size:calc(var(--pz-cell,34px)*.4)}
+.puzzle-wrap.fi .pz-cell-wrap.filled .pz-num, .puzzle-wrap.pz-ovf .pz-cell-wrap.filled .pz-num{display:flex}
+.puzzle-wrap.fi .pz-cell, .puzzle-wrap.pz-ovf .pz-cell{font-size:calc(var(--pz-cell,34px)*.4)}
 
 .pz-cell.pz-sol{background:#ffd9e8}
 
