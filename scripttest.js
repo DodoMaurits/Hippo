@@ -2015,7 +2015,7 @@ function bumpStat(id, key) {
     pzZoom = 1;
     grid.style.gridTemplateColumns = "repeat(" + pz.w + ", var(--pz-cell, 34px))";
     const pzWrapEl = grid.closest(".puzzle-wrap");
-    if (pzWrapEl) pzWrapEl.classList.toggle("fi", pz.type === "fi");
+    if (pzWrapEl) { pzWrapEl.classList.remove("fi"); pzWrapEl.classList.remove("pz-ovf"); }
     pz.cellInput = new Map();
     pz.cellWords = new Map();
     pz.words.forEach((wd) => {
@@ -2177,6 +2177,21 @@ function bumpStat(id, key) {
     });
     $("puzzleFeedback").textContent = "";
     pzUpdateClues();
+    pzUpdateLayout();
+  }
+  function pzUpdateLayout() {
+    const grid = $("puzzleGrid");
+    const wrap = grid && grid.closest(".puzzle-wrap");
+    if (!wrap) return;
+    let ovf = false;
+    if (pz.type === "fi" && pz.words.length && pz.w > 0) {
+      const cell = parseFloat(grid.style.getPropertyValue("--pz-cell")) || pz.baseCell || 34;
+      const gridW = pz.w * cell + Math.max(0, pz.w - 1) * 2;
+      const panelW = wrap.parentElement ? wrap.parentElement.clientWidth : 0;
+      ovf = panelW > 0 && gridW > panelW - 200;
+    }
+    wrap.classList.toggle("fi", pz.type === "fi" && !ovf);
+    wrap.classList.toggle("pz-ovf", ovf);
   }
   function pzSetShowLabel() {
     const b = $("puzzleShow");
@@ -2216,6 +2231,7 @@ function bumpStat(id, key) {
     if (!pz.w) return;
     pzZoom = Math.min(2, Math.max(0.4, pzZoom));
     $("puzzleGrid").style.setProperty("--pz-cell", ((pz.baseCell || 34) * pzZoom) + "px");
+    pzUpdateLayout();
   }
   function pzZoomBy(f) {
     pzZoom = pzZoom * f;
@@ -2408,6 +2424,7 @@ function bumpStat(id, key) {
       pzFi.addEventListener("change", () => { if (pzFi.checked) pzCw.checked = false; else pzFi.checked = true; });
     }
     const pzPanel = $("panel-puzzle");
+    window.addEventListener("resize", () => { if (pz.words.length) pzUpdateLayout(); });
     pzPanel.addEventListener("wheel", (e) => {
       if (!e.ctrlKey || !pz.words.length) return;
       e.preventDefault();
