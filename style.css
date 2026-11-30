@@ -386,8 +386,10 @@ h1 {
 
 .btn.ok{
   background:#2f9e44;
-  color:#fff
+  color:#fff;
+  box-shadow:0 4px 0 #2b8a3e
 }
+.btn.ok:active{box-shadow:0 1px 0 #2b8a3e}
 
 input[type="text"], select { 
   background: rgba(255,255,255,.14); 
@@ -1021,20 +1023,20 @@ input.exam-answer.wrong {
   font-weight:700;
   pointer-events:none;
   z-index:0;
-  color:#5a6572
+  color:#000
 }
 
 .pz-cell-wrap.filled .pz-num{display:none}
 
-.puzzle-wrap.fi .pz-num{
+.puzzle-wrap.fi .pz-num, .puzzle-wrap.pz-ovf .pz-num{
   align-items:flex-start;
   justify-content:flex-end;
   padding-top:calc(var(--pz-cell,34px)*.04);
   padding-right:calc(var(--pz-cell,34px)*.06);
-  font-size:calc(var(--pz-cell,34px)*.26)
+  font-size:calc(var(--pz-cell,34px)*.32)
 }
-.puzzle-wrap.fi .pz-cell-wrap.filled .pz-num{display:flex}
-.puzzle-wrap.fi .pz-cell{font-size:calc(var(--pz-cell,34px)*.4)}
+.puzzle-wrap.fi .pz-cell-wrap.filled .pz-num, .puzzle-wrap.pz-ovf .pz-cell-wrap.filled .pz-num{display:flex}
+.puzzle-wrap.fi .pz-cell, .puzzle-wrap.pz-ovf .pz-cell{font-size:calc(var(--pz-cell,34px)*.4)}
 
 .pz-cell.pz-sol{background:#ffd9e8}
 
@@ -1055,6 +1057,8 @@ input.exam-answer.wrong {
 .pz-cell.pz-gap-v{ 
   border-top:4px solid #000 
 }
+
+.puzzle-wrap.pz-ovf .puzzle-clues ol { column-count: 4; }
 
 .puzzle-clues{
   display:flex;
