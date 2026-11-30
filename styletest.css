@@ -1021,7 +1021,7 @@ input.exam-answer.wrong {
   font-weight:700;
   pointer-events:none;
   z-index:0;
-  color:#5a6572
+  color:#000
 }
 
 .pz-cell-wrap.filled .pz-num{display:none}
@@ -1031,7 +1031,7 @@ input.exam-answer.wrong {
   justify-content:flex-end;
   padding-top:calc(var(--pz-cell,34px)*.04);
   padding-right:calc(var(--pz-cell,34px)*.06);
-  font-size:calc(var(--pz-cell,34px)*.26)
+  font-size:calc(var(--pz-cell,34px)*.32)
 }
 .puzzle-wrap.fi .pz-cell-wrap.filled .pz-num{display:flex}
 .puzzle-wrap.fi .pz-cell{font-size:calc(var(--pz-cell,34px)*.4)}
@@ -1055,6 +1055,8 @@ input.exam-answer.wrong {
 .pz-cell.pz-gap-v{ 
   border-top:4px solid #000 
 }
+
+.puzzle-wrap.pz-ovf .puzzle-clues ol { column-count: 4; }
 
 .puzzle-clues{
   display:flex;
