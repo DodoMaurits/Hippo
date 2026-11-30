@@ -1093,16 +1093,16 @@ function bumpStat(id, key) {
   function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function diffHighlight(given, target) {
     const cmpT = quizOpts.caseSensitive ? target.trim() : normalize(target);
+    const sameLen = target.length === cmpT.length;
     const n = Math.max(given.length, cmpT.length);
     let html = "";
     for (let i = 0; i < n; i++) {
       const g = i < given.length ? given[i] : "";
       const t = i < cmpT.length ? cmpT[i] : "";
-      const orig = target[i] || t || "·";
+      const orig = (sameLen && i < target.length ? target[i] : t) || g || "·";
       if (g === t) html += '<span class="ok">' + esc(orig) + "</span>";
       else html += '<span class="err">' + esc(orig) + "</span>";
     }
-    html += '<span class="ok">' + esc(target.slice(n)) + "</span>";
     return html;
   }
   function stripEx(s) { return String(s).replace(/\(\s*EX:[^)]*\)/gi, " "); }
