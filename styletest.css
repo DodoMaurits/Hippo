@@ -669,13 +669,9 @@ th input { width: 100%; }
   color: var(--bad); 
 }
 
-.feedback .ok { 
-  color: #43d17c; 
-}
-
-.feedback .err { 
-  color: #ff5a5a; 
-}
+.feedback .ok { color: #43d17c; }
+.feedback .err { color: #ff5a5a; }
+.feedback .mute { color: var(--text); }
 
 .score-bar { 
   display: flex; 
