@@ -691,6 +691,7 @@ function bumpStat(id, key) {
         in1.addEventListener("input", () => {
           saveStatus("⏳ Saving…");
           words[i].a = in1.value;
+          updateListTitle();
           dirtyWords.add(w.id);
           clearTimeout(saveTimers[w.id]);
           saveTimers[w.id] = setTimeout(() => saveWordRow(w), 600);
@@ -700,6 +701,7 @@ function bumpStat(id, key) {
       in2.addEventListener("input", () => {
         saveStatus("⏳ Saving…");
         words[i].b = in2.value;
+        updateListTitle();
         dirtyWords.add(w.id);
         clearTimeout(saveTimers[w.id]);
         saveTimers[w.id] = setTimeout(() => saveWordRow(w), 600);
@@ -759,7 +761,11 @@ function bumpStat(id, key) {
       body.appendChild(tr);
     });
     $("emptyMsg").style.display = words.length ? "none" : "block";
+    updateListTitle();
     updateStatsFilterRows();
+  }
+  function updateListTitle() {
+    if (currentList) $("listTitle").textContent = currentList.name + " (" + words.filter((w) => w.a.trim() || w.b.trim()).length + ")";
   }
 
   function updateHideBtn() {
