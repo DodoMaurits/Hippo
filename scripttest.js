@@ -1091,17 +1091,52 @@ function bumpStat(id, key) {
     return s;
   }
   function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function normalizeMap(s) {
+    const raw = String(s);
+    let text = "";
+    const map = [];
+    let i = 0, pendingSpace = false;
+    const punctRe = /[.,!?;:"'«»“”‘’…—–-]/;
+    while (i < raw.length) {
+      const ch = raw[i];
+      if (ch === "(") {
+        const close = raw.indexOf(")", i);
+        if (close >= 0) { pendingSpace = true; i = close + 1; continue; }
+      }
+      if (/\s/.test(ch)) { pendingSpace = true; i++; continue; }
+      if (quizOpts.punct === false && punctRe.test(ch)) { i++; continue; }
+      if (pendingSpace) { if (text.length) { text += " "; map.push(-1); } pendingSpace = false; }
+      text += quizOpts.caseSensitive ? ch : ch.toLowerCase();
+      map.push(i);
+      i++;
+    }
+    return { text, map };
+  }
   function diffHighlight(given, target) {
-    const cmpT = quizOpts.caseSensitive ? target.trim() : normalize(target);
-    const sameLen = target.length === cmpT.length;
+    const raw = String(target);
+    let cmpT, map;
+    if (quizOpts.caseSensitive) {
+      const start = raw.length - raw.trimStart().length;
+      cmpT = raw.trim();
+      map = cmpT.split("").map((_, i) => start + i);
+    } else {
+      const r = normalizeMap(raw);
+      cmpT = r.text; map = r.map;
+    }
     const n = Math.max(given.length, cmpT.length);
-    let html = "";
+    const marks = new Map();
     for (let i = 0; i < n; i++) {
       const g = i < given.length ? given[i] : "";
       const t = i < cmpT.length ? cmpT[i] : "";
-      const orig = (sameLen && i < target.length ? target[i] : t) || g || "·";
-      if (g === t) html += '<span class="ok">' + esc(orig) + "</span>";
-      else html += '<span class="err">' + esc(orig) + "</span>";
+      if (i < map.length && map[i] >= 0) marks.set(map[i], g === t ? "ok" : "err");
+    }
+    let html = "";
+    for (let r = 0; r < raw.length; r++) {
+      const m = marks.get(r);
+      const ch = esc(raw[r]);
+      if (m === "ok") html += '<span class="ok">' + ch + "</span>";
+      else if (m === "err") html += '<span class="err">' + ch + "</span>";
+      else html += ch;
     }
     return html;
   }
