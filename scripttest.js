@@ -1092,7 +1092,7 @@ function bumpStat(id, key) {
     return a;
   }
   function normalize(s) {
-    s = s.trim().toLowerCase().replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+    s = s.trim().toLowerCase().replace(/[\u2010-\u2015\u2212]/g, "-").replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
     if (quizOpts.punct === false) s = s.replace(/[.,!?;:"'«»“”‘’…—–-]/g, "");
     return s;
   }
@@ -1102,6 +1102,7 @@ function bumpStat(id, key) {
     let text = "";
     const map = [];
     let i = 0, pendingSpace = false;
+    if (/[\u2010-\u2015\u2212]/.test(ch)) ch = "-";
     const punctRe = /[.,!?;:"'«»“”‘’…—–-]/;
     while (i < raw.length) {
       const ch = raw[i];
@@ -1142,7 +1143,7 @@ function bumpStat(id, key) {
       const ch = esc(raw[r]);
       if (m === "ok") html += '<span class="ok">' + ch + "</span>";
       else if (m === "err") html += '<span class="err">' + ch + "</span>";
-      else html += ch;
+      else html += '<span class="mute">' + ch + "</span>";
     }
     return html;
   }
