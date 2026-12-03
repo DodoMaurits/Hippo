@@ -609,7 +609,7 @@ function bumpStat(id, key) {
       if (GUEST) saveListsGuest();
       updateImgBtn();
     }
-    const todo = words.map((w, i) => ({ w, i })).filter((x) => x.w.b.trim() && !x.w.a.trim());
+    const todo = words.map((w, i) => ({ w, i })).filter((x) => x.w.b.trim());
     if (!todo.length) {
       await showModal({ title: "🤖 Automatic images", text: "No words without an image yet.", okText: "OK" });
       return;
@@ -691,6 +691,7 @@ function bumpStat(id, key) {
         in1.addEventListener("input", () => {
           saveStatus("⏳ Saving…");
           words[i].a = in1.value;
+          updateListTitle();
           dirtyWords.add(w.id);
           clearTimeout(saveTimers[w.id]);
           saveTimers[w.id] = setTimeout(() => saveWordRow(w), 600);
@@ -700,6 +701,7 @@ function bumpStat(id, key) {
       in2.addEventListener("input", () => {
         saveStatus("⏳ Saving…");
         words[i].b = in2.value;
+        updateListTitle();
         dirtyWords.add(w.id);
         clearTimeout(saveTimers[w.id]);
         saveTimers[w.id] = setTimeout(() => saveWordRow(w), 600);
@@ -759,7 +761,11 @@ function bumpStat(id, key) {
       body.appendChild(tr);
     });
     $("emptyMsg").style.display = words.length ? "none" : "block";
+    updateListTitle();
     updateStatsFilterRows();
+  }
+  function updateListTitle() {
+    if (currentList) $("listTitle").textContent = currentList.name + " (" + words.filter((w) => w.a.trim() || w.b.trim()).length + ")";
   }
 
   function updateHideBtn() {
@@ -1086,7 +1092,7 @@ function bumpStat(id, key) {
     return a;
   }
   function normalize(s) {
-    s = s.trim().toLowerCase().replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+    s = s.trim().toLowerCase().replace(/[\u2010-\u2015\u2212]/g, "-").replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
     if (quizOpts.punct === false) s = s.replace(/[.,!?;:"'«»“”‘’…—–-]/g, "");
     return s;
   }
@@ -1096,6 +1102,7 @@ function bumpStat(id, key) {
     let text = "";
     const map = [];
     let i = 0, pendingSpace = false;
+    if (/[\u2010-\u2015\u2212]/.test(ch)) ch = "-";
     const punctRe = /[.,!?;:"'«»“”‘’…—–-]/;
     while (i < raw.length) {
       const ch = raw[i];
@@ -1136,7 +1143,7 @@ function bumpStat(id, key) {
       const ch = esc(raw[r]);
       if (m === "ok") html += '<span class="ok">' + ch + "</span>";
       else if (m === "err") html += '<span class="err">' + ch + "</span>";
-      else html += ch;
+      else html += '<span class="mute">' + ch + "</span>";
     }
     return html;
   }
