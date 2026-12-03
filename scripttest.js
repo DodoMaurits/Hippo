@@ -609,7 +609,7 @@ function bumpStat(id, key) {
       if (GUEST) saveListsGuest();
       updateImgBtn();
     }
-    const todo = words.map((w, i) => ({ w, i })).filter((x) => x.w.b.trim() && !x.w.a.trim());
+    const todo = words.map((w, i) => ({ w, i })).filter((x) => x.w.b.trim());
     if (!todo.length) {
       await showModal({ title: "🤖 Automatic images", text: "No words without an image yet.", okText: "OK" });
       return;
