@@ -1102,10 +1102,10 @@ function bumpStat(id, key) {
     let text = "";
     const map = [];
     let i = 0, pendingSpace = false;
-    if (/[\u2010-\u2015\u2212]/.test(ch)) ch = "-";
-    const punctRe = /[.,!?;:"'«»“”‘’…—–-]/;
+    const punctRe = /[.,!?;:\"'\u00ab\u00bb\u201c\u201d\u2018\u2019\u2026\u2014\u2013-]/;
     while (i < raw.length) {
-      const ch = raw[i];
+      let ch = raw[i];
+      if (/[\\u2010-\\u2015\\u2212]/.test(ch)) ch = "-";
       if (ch === "(") {
         const close = raw.indexOf(")", i);
         if (close >= 0) { pendingSpace = true; i = close + 1; continue; }
