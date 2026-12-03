@@ -1130,24 +1130,15 @@ function bumpStat(id, key) {
       const r = normalizeMap(raw);
       cmpT = r.text; map = r.map;
     }
-    const m = given.length, n = cmpT.length;
-    const d = Array.from({ length: m + 1 }, (_, i) => { const row = Array(n + 1).fill(0); row[0] = i; return row; });
-    for (let j = 1; j <= n; j++) d[0][j] = j;
-    for (let i = 1; i <= m; i++)
-      for (let j = 1; j <= n; j++)
-        d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (given[i-1] === cmpT[j-1] ? 0 : 1));
+    let p = 0;
+    while (p < given.length && p < cmpT.length && given[p] === cmpT[p]) p++;
+    let s = 0;
+    while (s < given.length - p && s < cmpT.length - p && given[given.length - 1 - s] === cmpT[cmpT.length - 1 - s]) s++;
     const marks = new Map();
-    let i = m, j = n;
-    while (i > 0 || j > 0) {
-      if (i > 0 && j > 0 && given[i-1] === cmpT[j-1]) {
-        if (map[j-1] >= 0) marks.set(map[j-1], "ok"); i--; j--;
-      } else if (i > 0 && j > 0 && d[i][j] === d[i-1][j-1] + 1) {
-        if (map[j-1] >= 0) marks.set(map[j-1], "err"); i--; j--;
-      } else if (i > 0 && d[i][j] === d[i-1][j] + 1) {
-        i--;
-      } else {
-        if (map[j-1] >= 0) marks.set(map[j-1], "err"); j--;
-      }
+    for (let j = 0; j < cmpT.length; j++) {
+      if (map[j] < 0) continue;
+      if (j < p || j >= cmpT.length - s) marks.set(map[j], "ok");
+      else marks.set(map[j], "err");
     }
     let html = "";
     for (let r = 0; r < raw.length; r++) {
