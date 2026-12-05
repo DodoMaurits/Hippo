@@ -1264,17 +1264,19 @@ function bumpStat(id, key) {
       if (currentList && currentList.imgMode) p.innerHTML = '<img src="' + item.prompt + '" style="max-width:220px;max-height:170px;border-radius:12px;">';
       else { p.innerHTML = ""; p.textContent = ptext; }
       const fb = $("typeFeedback");
-      if (saved) {
+      const wasWrong = !!(item.missed || ty.awaitContinue);
+      if (saved && wasWrong) {
         fb.textContent = "✘ Wrong";
-      } else if (item.missed) {
+        fb.classList.add("bad"); fb.classList.remove("good");
+      } else if (!saved && wasWrong) {
         const target = stripEx(item.answer).split(";")[0].trim();
         const given = $("typeInput").value;
         fb.innerHTML = "✘ Almost! It was: " + diffHighlight(quizOpts.caseSensitive ? given.trim() : normalize(given), target);
+        fb.classList.add("bad"); fb.classList.remove("good");
       } else {
         fb.innerHTML = "";
+        fb.className = "feedback";
       }
-      fb.classList.add("bad");
-      fb.classList.remove("good");
     }
     ty.locked = false;
     updateNewlistTab();
