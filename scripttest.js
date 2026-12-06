@@ -793,8 +793,18 @@ function bumpStat(id, key) {
   });
 
   async function sortByScore(bestFirst) {
-    const key = (w) => { const s = wordStats[w.id] || { wrong: 0, right: 0 }; return s.wrong - s.right; };
-    words.sort((a, b) => bestFirst ? key(a) - key(b) : key(b) - key(a));
+    const key = (w) => {
+      const s = wordStats[w.id];
+      if (!s || !(s.wrong + s.right)) return null;
+      return s.wrong - s.right;
+    };
+    words.sort((a, b) => {
+      const ka = key(a), kb = key(b);
+      if (ka === null && kb === null) return 0;
+      if (ka === null) return 1;
+      if (kb === null) return -1;
+      return bestFirst ? ka - kb : kb - ka;
+    });
     if (GUEST) save();
     else for (let k = 0; k < words.length; k++) await supabase.from("words").update({ created_at: new Date(1700000000000 + k * 1000).toISOString() }).eq("id", words[k].id);
     renderList();
