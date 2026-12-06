@@ -793,8 +793,18 @@ function bumpStat(id, key) {
   });
 
   async function sortByScore(bestFirst) {
-    const key = (w) => { const s = wordStats[w.id] || { wrong: 0, right: 0 }; return s.wrong - s.right; };
-    words.sort((a, b) => bestFirst ? key(a) - key(b) : key(b) - key(a));
+    const key = (w) => {
+      const s = wordStats[w.id];
+      if (!s || !(s.wrong + s.right)) return null;
+      return s.wrong - s.right;
+    };
+    words.sort((a, b) => {
+      const ka = key(a), kb = key(b);
+      if (ka === null && kb === null) return 0;
+      if (ka === null) return 1;
+      if (kb === null) return -1;
+      return bestFirst ? ka - kb : kb - ka;
+    });
     if (GUEST) save();
     else for (let k = 0; k < words.length; k++) await supabase.from("words").update({ created_at: new Date(1700000000000 + k * 1000).toISOString() }).eq("id", words[k].id);
     renderList();
@@ -963,6 +973,8 @@ function bumpStat(id, key) {
       if (!cur && editMode) { editMode = null; eb.classList.remove("editing"); eb.textContent = "✏️ Correct error"; }
       eb.classList.toggle("hidden", !cur);
     }
+    const ecb = $("quizEditCancelBtn");
+    if (ecb) ecb.classList.toggle("hidden", !(cur && editMode));
   }
   const QUIZ_SAVE_KEY = "hippo-quiz-save";
   function quizSaveKey() { return QUIZ_SAVE_KEY + "-" + (currentList ? currentList.id : "none"); }
@@ -1247,6 +1259,38 @@ function bumpStat(id, key) {
     p.querySelectorAll("button, input, select").forEach((el) => { el.disabled = on; });
     if (on) p.querySelectorAll(".edit-input").forEach((el) => { el.disabled = false; });
   }
+  function restoreTypeAfterEdit(saved) {
+    const item = ty.shown || ty.queue[ty.idx];
+    editMode = null;
+    const btn = $("quizEditBtn");
+    if (btn) { btn.classList.remove("editing"); btn.textContent = "✏️ Correct error"; }
+    const cb = $("quizEditCancelBtn"); if (cb) cb.classList.add("hidden");
+    freezeQuizPanel("ty", false);
+    if (item) {
+      const p = $("typePrompt");
+      const exm = String(item.prompt).match(/\(\s*EX:([^)]*)\)/i);
+      let ptext = String(item.prompt);
+      if (exm) ptext = (ptext.slice(0, exm.index) + ptext.slice(exm.index + exm[0].length)).replace(/\s+/g, " ").trim();
+      if (currentList && currentList.imgMode) p.innerHTML = '<img src="' + item.prompt + '" style="max-width:220px;max-height:170px;border-radius:12px;">';
+      else { p.innerHTML = ""; p.textContent = ptext; }
+      const fb = $("typeFeedback");
+      const wasWrong = !!(item.missed || ty.awaitContinue);
+      if (saved && wasWrong) {
+        fb.textContent = "✘ Wrong";
+        fb.classList.add("bad"); fb.classList.remove("good");
+      } else if (!saved && wasWrong) {
+        const target = stripEx(item.answer).split(";")[0].trim();
+        const given = $("typeInput").value;
+        fb.innerHTML = "✘ Almost! It was: " + diffHighlight(quizOpts.caseSensitive ? given.trim() : normalize(given), target);
+        fb.classList.add("bad"); fb.classList.remove("good");
+      } else {
+        fb.innerHTML = "";
+        fb.className = "feedback";
+      }
+    }
+    ty.locked = false;
+    updateNewlistTab();
+  }
   function quizEditToggle() {
     const cur = currentQuizMode();
     const btn = $("quizEditBtn");
@@ -1257,12 +1301,13 @@ function bumpStat(id, key) {
         const pe = $("editPrompt"), ae = $("editAnswer");
         saveEditedWord(item, pe ? pe.value : item.prompt, ae ? ae.value : item.answer);
       }
+      if (cur === "ty") { restoreTypeAfterEdit(true); return; }
       editMode = null;
       btn.classList.remove("editing");
       btn.textContent = "✏️ Correct error";
+      const cb0 = $("quizEditCancelBtn"); if (cb0) cb0.classList.add("hidden");
       freezeQuizPanel(cur, false);
       if (cur === "mc") { mc.locked = false; mcNext(); }
-      else if (cur === "ty") { ty.locked = false; typeNext(); }
       else flashShow();
       updateNewlistTab();
       return;
@@ -1271,12 +1316,18 @@ function bumpStat(id, key) {
     if (cur === "mc") mc.locked = true;
     if (cur === "ty") ty.locked = true;
     btn.classList.add("editing");
-    btn.textContent = "✏️✅ Save & continue";
+    btn.textContent = "✅ Save & continue";
+    const cb = $("quizEditCancelBtn"); if (cb) cb.classList.remove("hidden");
     renderQuizEditUI(cur);
     freezeQuizPanel(cur, true);
     updateNewlistTab();
   }
   $("quizEditBtn").addEventListener("click", quizEditToggle);
+  const quizEditCancelBtn = $("quizEditCancelBtn");
+  if (quizEditCancelBtn) quizEditCancelBtn.addEventListener("click", () => {
+    if (editMode !== "ty") return;
+    restoreTypeAfterEdit(false);
+  });
   function statColor(id) {
     const s = wordStats[id] || { wrong: 0, right: 0 };
     const d = s.wrong - s.right;
