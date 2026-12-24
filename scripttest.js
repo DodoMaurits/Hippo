@@ -13,9 +13,13 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let wordStats = {};
 try { wordStats = JSON.parse(localStorage.getItem("hippo-word-stats") || "{}"); } catch (e) {}
+async function statsUid() {
+  const { data } = await supabase.auth.getSession();
+  return data.session && data.session.user ? data.session.user.id : null;
+}
 async function loadWordStats() {
   if (GUEST) return;
-  const uid = await myUid();
+  const uid = await statsUid();
   if (!uid) return;
   const { data, error } = await supabase.from("word_stats").select("word_id, right, wrong").eq("user_id", uid);
   if (error) { console.error(error); return; }
@@ -31,7 +35,7 @@ function bumpStat(id, key) {
   try { localStorage.setItem("hippo-word-stats", JSON.stringify(wordStats)); } catch (e) {}
   if (!GUEST) {
     (async () => {
-      const uid = await myUid();
+      const uid = await statsUid();
       if (!uid) return;
       const s = wordStats[id];
       const { error } = await supabase.from("word_stats").upsert(
