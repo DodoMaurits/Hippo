@@ -128,6 +128,11 @@ function bumpStat(id, key) {
     if (GUEST) { location.href = location.pathname; return; }
     await supabase.auth.signOut();
   });
+  const btnLogoutBottom = $("btnLogoutBottom");
+  if (btnLogoutBottom) btnLogoutBottom.addEventListener("click", async () => {
+    if (GUEST) { location.href = location.pathname; return; }
+    await supabase.auth.signOut();
+  });
   
   // ---------- Data (Supabase) ----------
   function save() {
@@ -3021,6 +3026,7 @@ function bumpStat(id, key) {
     $("loginScreen").classList.add("hidden");
     $("app").classList.remove("hidden");
     $("loggedInUser").textContent = "🦛 Guest (local only)";
+    { const uib = $("loggedInUserBottom"); if (uib) uib.textContent = $("loggedInUser").textContent; }
     await loadLists();
     loadColNames();
     renderOverview();
@@ -3047,6 +3053,7 @@ function bumpStat(id, key) {
         $("loginScreen").classList.add("hidden");
         $("app").classList.remove("hidden");
         $("loggedInUser").textContent = "🦛 " + session.user.email;
+        { const uib = $("loggedInUserBottom"); if (uib) uib.textContent = $("loggedInUser").textContent; }
         if (authReady) return;
         authReady = true;
         await loadLists();
