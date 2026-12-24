@@ -128,6 +128,11 @@ function bumpStat(id, key) {
     if (GUEST) { location.href = location.pathname; return; }
     await supabase.auth.signOut();
   });
+  const btnLogoutBottom = $("btnLogoutBottom");
+  if (btnLogoutBottom) btnLogoutBottom.addEventListener("click", async () => {
+    if (GUEST) { location.href = location.pathname; return; }
+    await supabase.auth.signOut();
+  });
   
   // ---------- Data (Supabase) ----------
   function save() {
@@ -922,6 +927,43 @@ function bumpStat(id, key) {
   $("col2name").addEventListener("input", () => { saveColNames(); updateHeaders(); });
 
   // ---------- Quiz helpers ----------
+  function refreshContinueBtn() {
+    const b = $("continueQuizBtn");
+    if (!b) return;
+    const tab = document.querySelector(".tab.active");
+    const onOverview = !!(tab && tab.dataset.tab === "overview");
+    if (!onOverview || activeQuiz || currentQuizMode() || currentPuzzleActive()) { b.classList.add("hidden"); return; }
+    b.classList.toggle("hidden", !localStorage.getItem("hippo-last-quiz"));
+  }
+  async function continueLastQuiz() {
+    let lq = null;
+    try { lq = JSON.parse(localStorage.getItem("hippo-last-quiz") || "null"); } catch (e) {}
+    if (!lq || !lq.listId || !lists.find((l) => l.id === lq.listId)) {
+      await showModal({ title: "Resume", text: "No unfinished quiz on this device.", okText: "OK" });
+      return;
+    }
+    await openList(lq.listId);
+    if (lq.mode === "pz") { await maybeResumePuzzle(); return; }
+    const saved = await loadSavedQuiz();
+    if (!saved || !saved.state || saved.mode !== lq.mode || !((saved.state.queue || []).length > saved.state.idx)) {
+      await showModal({ title: "Resume", text: "No unfinished quiz on this device.", okText: "OK" });
+      return;
+    }
+    resyncSavedQuiz(saved.state);
+    activeQuiz = saved.mode;
+    if (saved.mode === "mc") mc = saved.state;
+    else if (saved.mode === "ty") ty = saved.state;
+    else fl = saved.state;
+    quizOpts = saved.opts || quizOpts;
+    activateTab(saved.mode === "mc" ? "quiz-mc" : saved.mode === "ty" ? "quiz-type" : "flash");
+    if (saved.mode === "mc") mcNext();
+    else if (saved.mode === "ty") typeNext();
+    else flashShow();
+    setQuizChrome(saved.mode === "mc" ? "panel-quiz-mc" : saved.mode === "ty" ? "panel-quiz-type" : "panel-flash", false);
+    setQuizTabs(true);
+  }
+  $("continueQuizBtn").addEventListener("click", continueLastQuiz);
+  
   function gradeFeedback(grade) {
     if (grade < 5.5) return "Keep going — don't give up! 💪";
     if (grade < 7.5) return "Splashing great! You are on the right path! 🌱";
@@ -1019,6 +1061,7 @@ function bumpStat(id, key) {
       }
     }
     updateQuizSavedIndicator();
+    try { localStorage.setItem("hippo-last-quiz", JSON.stringify({ listId: currentList ? currentList.id : null, mode })); } catch (e) {}
   }
   async function loadSavedQuiz() {
     if (GUEST || !currentList) {
@@ -1108,6 +1151,10 @@ function bumpStat(id, key) {
       }
     }
     updateQuizSavedIndicator();
+    try {
+      const lq = JSON.parse(localStorage.getItem("hippo-last-quiz") || "null");
+      if (lq && currentList && lq.listId === currentList.id) localStorage.removeItem("hippo-last-quiz");
+    } catch (e) {}
   }
   async function updateQuizSavedIndicator() {
     const tabs = {
@@ -1121,6 +1168,7 @@ function bumpStat(id, key) {
     const has = !!(saved && saved.state && (saved.mode === "pz" ? (saved.state.words || []).length > 0 : (saved.state.queue || []).length > saved.state.idx));
     const key = has && saved.mode ? saved.mode : null;
     Object.entries(tabs).forEach(([m, t]) => { if (t) t.classList.toggle("has-saved", key === m); });
+  refreshContinueBtn();
   }
   function shuffle(arr) {
     const a = arr.slice();
@@ -2398,6 +2446,7 @@ function bumpStat(id, key) {
       }
     }
     updateQuizSavedIndicator();
+    try { localStorage.setItem("hippo-last-quiz", JSON.stringify({ listId: currentList ? currentList.id : null, mode: "pz" })); } catch (e) {}
   }
   function resyncPuzzle(state) {
     if (!state || !Array.isArray(state.words) || !Array.isArray(state.grid)) return false;
@@ -3021,6 +3070,7 @@ function bumpStat(id, key) {
     $("loginScreen").classList.add("hidden");
     $("app").classList.remove("hidden");
     $("loggedInUser").textContent = "🦛 Guest (local only)";
+    { const uib = $("loggedInUserBottom"); if (uib) uib.textContent = $("loggedInUser").textContent; }
     await loadLists();
     loadColNames();
     renderOverview();
@@ -3047,6 +3097,7 @@ function bumpStat(id, key) {
         $("loginScreen").classList.add("hidden");
         $("app").classList.remove("hidden");
         $("loggedInUser").textContent = "🦛 " + session.user.email;
+        { const uib = $("loggedInUserBottom"); if (uib) uib.textContent = $("loggedInUser").textContent; }
         if (authReady) return;
         authReady = true;
         await loadLists();
