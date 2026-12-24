@@ -187,6 +187,12 @@ h1 {
   font-weight: 700; 
 }
 
+.user-chip-bottom { 
+  display: none; 
+  margin-top: 18px;
+  justify-content: center; 
+}
+
 /* ================= Tabs & panels ================= */
 .tabs { 
   display: flex; 
@@ -1233,6 +1239,14 @@ input.exam-answer.wrong {
           
           .hippo-header.in-list .user-chip {
             display: none;
+          }
+
+          #app:has(#panel-overview.active) .hippo-header .user-chip {
+            display: none;
+          }
+          
+          #panel-overview .user-chip-bottom {
+            display: flex;
           }
           
           .list-header .btn.danger {
