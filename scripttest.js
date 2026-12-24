@@ -930,7 +930,9 @@ function bumpStat(id, key) {
   function refreshContinueBtn() {
     const b = $("continueQuizBtn");
     if (!b) return;
-    if (activeQuiz || currentQuizMode() || currentPuzzleActive()) { b.classList.add("hidden"); return; }
+    const tab = document.querySelector(".tab.active");
+    const onOverview = !!(tab && tab.dataset.tab === "overview");
+    if (!onOverview || activeQuiz || currentQuizMode() || currentPuzzleActive()) { b.classList.add("hidden"); return; }
     b.classList.toggle("hidden", !localStorage.getItem("hippo-last-quiz"));
   }
   async function continueLastQuiz() {
