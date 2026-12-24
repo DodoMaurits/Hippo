@@ -13,11 +13,34 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let wordStats = {};
 try { wordStats = JSON.parse(localStorage.getItem("hippo-word-stats") || "{}"); } catch (e) {}
+async function loadWordStats() {
+  if (GUEST) return;
+  const uid = await myUid();
+  if (!uid) return;
+  const { data, error } = await supabase.from("word_stats").select("word_id, right, wrong").eq("user_id", uid);
+  if (error) { console.error(error); return; }
+  const merged = {};
+  (data || []).forEach((r) => { merged[r.word_id] = { right: r.right || 0, wrong: r.wrong || 0 }; });
+  wordStats = merged;
+  try { localStorage.setItem("hippo-word-stats", JSON.stringify(wordStats)); } catch (e) {}
+}
 function bumpStat(id, key) {
   if (!id) return;
   if (!wordStats[id]) wordStats[id] = { wrong: 0, right: 0 };
   wordStats[id][key]++;
   try { localStorage.setItem("hippo-word-stats", JSON.stringify(wordStats)); } catch (e) {}
+  if (!GUEST) {
+    (async () => {
+      const uid = await myUid();
+      if (!uid) return;
+      const s = wordStats[id];
+      const { error } = await supabase.from("word_stats").upsert(
+        { user_id: uid, word_id: id, right: s.right, wrong: s.wrong },
+        { onConflict: "user_id,word_id" }
+      );
+      if (error) console.error("stat save failed", error);
+    })();
+  }
 }
 
 (function () {
@@ -3023,6 +3046,7 @@ function bumpStat(id, key) {
         if (authReady) return;
         authReady = true;
         await loadLists();
+        await loadWordStats();
         loadColNames();
         renderOverview();
         try {
